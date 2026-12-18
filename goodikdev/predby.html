@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real City Universe — Предзаказ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a12;
+    --panel: #14141f;
+    --accent: #00e5ff;
+    --accent2: #ff2e88;
+    --text: #e8e8f0;
+    --muted: #8a8aa0;
+    --border: #26263a;
+    --ok: #22c55e;
+    --err: #ef4444;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(0,229,255,.12), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(255,46,136,.12), transparent 40%);
+  }
+
+  header {
+    text-align: center;
+    padding: 70px 20px 40px;
+    position: relative;
+  }
+
+  .logo {
+    font-size: clamp(32px, 7vw, 68px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-transform: uppercase;
+    filter: drop-shadow(0 0 18px rgba(0,229,255,.35));
+  }
+
+  .tagline {
+    color: var(--muted);
+    margin-top: 12px;
+    font-size: clamp(14px, 2.4vw, 18px);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .container {
+    max-width: 620px;
+    margin: 20px auto 80px;
+    padding: 0 18px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: clamp(22px, 5vw, 40px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(0,229,255,.05) inset;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  h2 {
+    font-size: 22px;
+    margin-bottom: 6px;
+    letter-spacing: .5px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 26px;
+  }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+
+  .field { margin-bottom: 16px; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  label .opt { color: #55556a; text-transform: none; letter-spacing: 0; }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"] {
+    width: 100%;
+    padding: 12px 14px;
+    background: #0d0d16;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 15px;
+    transition: border-color .2s, box-shadow .2s;
+    font-family: inherit;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,255,.15);
+  }
+
+  input.invalid { border-color: var(--err); }
+
+  input::placeholder { color: #4a4a60; }
+
+  /* ---------- Выбор издания ---------- */
+  .editions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 4px;
+  }
+  @media (max-width: 460px) { .editions { grid-template-columns: 1fr; } }
+
+  .edition-option {
+    position: relative;
+    display: block;
+  }
+  .edition-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .edition-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 16px 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all .25s cubic-bezier(.4,0,.2,1);
+    background: linear-gradient(160deg, #101019 0%, #0b0b12 100%);
+    overflow: hidden;
+  }
+
+  .edition-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255,46,136,.15);
+    color: var(--accent2);
+    border: 1px solid rgba(255,46,136,.3);
+    transition: all .25s;
+  }
+  .edition-option[data-type="digital"] .edition-badge {
+    background: rgba(0,229,255,.15);
+    color: var(--accent);
+    border-color: rgba(0,229,255,.3);
+  }
+
+  .edition-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border);
+    transition: all .25s;
+  }
+  .edition-icon svg {
+    width: 22px;
+    height: 22px;
+    stroke: var(--muted);
+    transition: stroke .25s;
+  }
+
+  .edition-box .title {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: .3px;
+    color: var(--text);
+  }
+  .edition-box .desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .edition-check {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: #0d0d16;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .25s;
+  }
+  .edition-check::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: scale(0);
+    transition: transform .2s ease-out;
+  }
+
+  .edition-option:hover .edition-box {
+    border-color: #3a3a55;
+    transform: translateY(-2px);
+  }
+
+  .edition-option input:checked + .edition-box {
+    border-color: var(--accent);
+    background: linear-gradient(160deg, #0d1a22 0%, #0a0e14 100%);
+    box-shadow: 0 0 0 3px rgba(0,229,255,.15), 0 8px 24px rgba(0,229,255,.12);
+  }
+  .edition-option input:checked + .edition-box .edition-check {
+    border-color: var(--accent);
+  }
+  .edition-option input:checked + .edition-box .edition-check::after {
+    transform: scale(1);
+  }
+  .edition-option input:checked + .edition-box .edition-icon {
+    background: rgba(0,229,255,.12);
+    border-color: rgba(0,229,255,.35);
+  }
+  .edition-option input:checked + .edition-box .edition-icon svg {
+    stroke: var(--accent);
+  }
+
+  .edition-option input:focus-visible + .edition-box {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Промокод ---------- */
+  .promo-wrap {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .promo-input-shell {
+    position: relative;
+    flex: 1;
+  }
+
+  .promo-input-shell input {
+    width: 100%;
+    padding: 12px 14px 12px 40px;
+    background: #0d0d16;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    letter-spacing: .5px;
+    transition: border-color .2s, box-shadow .2s, border-style .2s;
+  }
+
+  .promo-input-shell input::placeholder {
+    color: #4a4a60;
+    letter-spacing: 0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  .promo-input-shell input:focus {
+    outline: none;
+    border-style: solid;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,255,.15);
+  }
+
+  .promo-input-shell .promo-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    transition: color .2s;
+  }
+  .promo-input-shell input:focus + .promo-icon {
+    color: var(--accent);
+  }
+
+  .promo-apply-btn {
+    padding: 0 18px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(0,229,255,.08);
+    border: 1px solid rgba(0,229,255,.3);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .promo-apply-btn:hover {
+    background: rgba(0,229,255,.16);
+    border-color: var(--accent);
+  }
+  .promo-apply-btn:active { transform: scale(.97); }
+
+  .promo-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    min-height: 16px;
+    transition: color .2s;
+  }
+  .promo-hint.applied { color: var(--ok); }
+  .promo-hint.rejected { color: var(--err); }
+
+  /* ---------- Чекбокс согласия ---------- */
+  .terms-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 18px 0 6px;
+    font-size: 14px;
+  }
+
+  .terms-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .terms-link {
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font: inherit;
+    padding: 0;
+  }
+  .terms-link:hover { color: #66f0ff; }
+
+  /* ---------- Кнопка ---------- */
+  .submit-btn {
+    width: 100%;
+    margin-top: 22px;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #05050a;
+    background: linear-gradient(90deg, var(--accent), #7cf0ff);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .2s, opacity .2s;
+  }
+
+  .submit-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,229,255,.35);
+  }
+
+  .submit-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+  .form-status {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    display: none;
+    text-align: center;
+  }
+  .form-status.show { display: block; }
+  .form-status.ok { background: rgba(34,197,94,.12); color: var(--ok); border: 1px solid rgba(34,197,94,.35); }
+  .form-status.err { background: rgba(239,68,68,.12); color: var(--err); border: 1px solid rgba(239,68,68,.35); }
+
+  /* ---------- Модалка условий ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.75);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 640px;
+    width: 100%;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: pop .2s ease-out;
+  }
+  @keyframes pop {
+    from { transform: scale(.94); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-header h3 { font-size: 18px; }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+    transition: background .2s, color .2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,.06); color: var(--text); }
+
+  .modal-body {
+    padding: 22px 24px;
+    overflow-y: auto;
+    font-size: 14px;
+    color: #c8c8d8;
+  }
+  .modal-body h4 { color: var(--text); margin: 16px 0 8px; font-size: 15px; }
+  .modal-body p  { margin-bottom: 10px; }
+  .modal-body ul { padding-left: 20px; margin-bottom: 10px; }
+  .modal-body li { margin-bottom: 4px; }
+
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .btn-accept {
+    padding: 10px 22px;
+    background: linear-gradient(90deg, var(--accent), #7cf0ff);
+    color: #05050a;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform .15s;
+  }
+  .btn-accept:hover { transform: translateY(-1px); }
+
+  .btn-cancel {
+    padding: 10px 22px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .btn-cancel:hover { color: var(--text); border-color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Real City Universe</div>
+  <div class="tagline">Оформи предзаказ — займи своё место в городе</div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h2>Предзаказ</h2>
+    <p class="subtitle">Заполни форму, и мы свяжемся с тобой, когда игра станет доступна.</p>
+
+    <!-- ⚠️ ЗАМЕНИ YOUR_FORM_ID на ID своей формы Formlist -->
+    <form id="preorderForm"
+          action="https://formslist.com/f/lwaFYYAv-7hY"
+          method="POST"
+          accept-charset="UTF-8"
+          novalidate>
+
+      <!-- Служебные поля Formlist -->
+      <input type="hidden" name="_subject" value="Новый предзаказ Real City Universe">
+      <input type="hidden" name="_language" value="ru">
+
+      <div class="row">
+        <div class="field">
+          <label for="firstName">Имя</label>
+          <input type="text" id="firstName" name="Имя" placeholder="Иван" required>
+        </div>
+        <div class="field">
+          <label for="lastName">Фамилия</label>
+          <input type="text" id="lastName" name="Фамилия" placeholder="Петров" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Выбери издание</label>
+        <div class="editions">
+
+          <label class="edition-option" data-type="digital">
+            <input type="radio" name="Издание" value="Цифровое" required>
+            <span class="edition-box">
+              <span class="edition-check"></span>
+              <span class="edition-badge">Мгновенно</span>
+              <span class="edition-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v12"/>
+                  <path d="m7 10 5 5 5-5"/>
+                  <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+                </svg>
+              </span>
+              <span class="title">Цифровое</span>
+              <span class="desc">Ключ активации на Email в день релиза</span>
+            </span>
+          </label>
+
+          <label class="edition-option" data-type="physical">
+            <input type="radio" name="Издание" value="Физическое (диск)">
+            <span class="edition-box">
+              <span class="edition-check"></span>
+              <span class="edition-badge">Коллекция</span>
+              <span class="edition-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </span>
+              <span class="title">Физическое</span>
+              <span class="desc">Диск в боксе + доставка почтой</span>
+            </span>
+          </label>
+
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="promo">Промокод <span class="opt">— необязательно</span></label>
+        <div class="promo-wrap">
+          <div class="promo-input-shell">
+            <input type="text" id="promo" name="Промокод" placeholder="Введи код, если он у тебя есть" maxlength="20">
+            <span class="promo-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.59 13.41 13.42 20.6a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/>
+                <circle cx="7" cy="7" r="1.2" fill="currentColor"/>
+              </svg>
+            </span>
+          </div>
+          <button type="button" class="promo-apply-btn" id="applyPromo">Применить</button>
+        </div>
+        <div class="promo-hint" id="promoHint"></div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="Email" placeholder="you@example.com" required>
+      </div>
+
+      <div class="field">
+        <label for="phone">Телефон</label>
+        <input type="tel" id="phone" name="Телефон" placeholder="+7 (999) 123-45-67" required>
+      </div>
+
+      <div class="terms-row">
+        <input type="checkbox" id="agree" name="Согласие" value="Да" required>
+        <label for="agree" style="margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--text);cursor:pointer;">
+          Я согласен с
+          <button type="button" class="terms-link" id="openTerms">условиями предзаказа</button>
+        </label>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Оформить предзаказ</button>
+
+      <div class="form-status" id="formStatus"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ---------- Модалка условий ---------- -->
+<div class="modal-backdrop" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="termsTitle">Условия предзаказа</h3>
+      <button class="modal-close" id="closeTerms" aria-label="Закрыть">&times;</button>
+    </div>
+    <div class="modal-body">
+      <h4>1. Общие положения</h4>
+      <p>Оформляя предзаказ на <strong>Real City Universe</strong>, вы подтверждаете, что ознакомились с настоящими условиями и принимаете их в полном объёме.</p>
+
+      <h4>2. Предзаказ</h4>
+      <p>Предзаказ не является окончательной покупкой. Он фиксирует ваше намерение приобрести игру и бронирует копию выбранного издания на момент релиза.</p>
+      <ul>
+        <li>Цифровое издание — ключ активации приходит на указанный Email в день релиза.</li>
+        <li>Физическое (диск) — доставка осуществляется после релиза на указанный адрес; стоимость доставки сообщается дополнительно.</li>
+      </ul>
+
+      <h4>3. Персональные данные</h4>
+      <p>Вы даёте согласие на обработку указанных данных (имя, фамилия, Email, телефон) исключительно в целях оформления предзаказа и связи с вами. Данные не передаются третьим лицам.</p>
+
+      <h4>4. Промокод</h4>
+      <p>Промокод применяется при наличии действующей акции. Скидка не суммируется с другими предложениями. В случае недействительного кода предзаказ оформляется по полной стоимости.</p>
+
+      <h4>5. Отмена</h4>
+      <p>Вы можете отменить предзаказ в любой момент до релиза, написав на <strong>blazegrief001@yandex.ru</strong>.</p>
+
+      <h4>6. Изменения</h4>
+      <p>Организатор оставляет за собой право изменять условия, уведомив об этом на этой странице.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="cancelTerms">Закрыть</button>
+      <button class="btn-accept" id="acceptTerms">Принимаю</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ---------- Модальное окно условий ---------- */
+  const modal    = document.getElementById('termsModal');
+  const openBtn  = document.getElementById('openTerms');
+  const closeBtn = document.getElementById('closeTerms');
+  const cancelBtn= document.getElementById('cancelTerms');
+  const acceptBtn= document.getElementById('acceptTerms');
+  const agree    = document.getElementById('agree');
+
+  function openModal()  { modal.classList.add('open');   document.body.style.overflow = 'hidden'; }
+  function closeModal() { modal.classList.remove('open'); document.body.style.overflow = ''; }
+
+  openBtn.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  cancelBtn.addEventListener('click', closeModal);
+
+  acceptBtn.addEventListener('click', () => {
+    agree.checked = true;
+    closeModal();
+  });
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+
+  /* ---------- Промокод: «Применить» ---------- */
+  const promoInput = document.getElementById('promo');
+  const promoHint  = document.getElementById('promoHint');
+  const applyBtn   = document.getElementById('applyPromo');
+
+  // Пример списка действующих кодов — замени на свои
+  const VALID_CODES = ['RC2025', 'CITY10', 'UNIVERSE'];
+
+  applyBtn.addEventListener('click', () => {
+    const code = promoInput.value.trim().toUpperCase();
+    promoHint.className = 'promo-hint';
+
+    if (!code) {
+      promoHint.textContent = 'Введите промокод, чтобы применить его.';
+      promoHint.classList.add('rejected');
+      return;
+    }
+
+    if (VALID_CODES.includes(code)) {
+      promoInput.value = code;
+      promoHint.textContent = `✓ Промокод «${code}» применён — скидка учтена.`;
+      promoHint.classList.add('applied');
+    } else {
+      promoHint.textContent = '✗ Код не найден или уже не действует.';
+      promoHint.classList.add('rejected');
+    }
+  });
+
+  promoInput.addEventListener('input', () => {
+    promoHint.textContent = '';
+    promoHint.className = 'promo-hint';
+  });
+
+  /* ---------- Отправка формы в Formlist ---------- */
+  const form      = document.getElementById('preorderForm');
+  const statusEl  = document.getElementById('formStatus');
+  const submitBtn = document.getElementById('submitBtn');
+
+  function showStatus(msg, type) {
+    statusEl.textContent = msg;
+    statusEl.className = 'form-status show ' + type;
+  }
+
+  function validateForm() {
+    const required = ['firstName', 'lastName', 'email', 'phone'];
+    let firstInvalid = null;
+
+    required.forEach(id => {
+      const el = document.getElementById(id);
+      const bad = !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value));
+      el.classList.toggle('invalid', bad);
+      if (bad && !firstInvalid) firstInvalid = el;
+    });
+
+    const edition = form.querySelector('input[name="Издание"]:checked');
+    if (!edition) {
+      showStatus('Пожалуйста, выберите издание.', 'err');
+      return false;
+    }
+
+    if (!agree.checked) {
+      showStatus('Необходимо согласиться с условиями предзаказа.', 'err');
+      return false;
+    }
+
+    if (firstInvalid) {
+      showStatus('Пожалуйста, корректно заполните все обязательные поля.', 'err');
+      firstInvalid.focus();
+      return false;
+    }
+    return true;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    statusEl.className = 'form-status';
+
+    if (!validateForm()) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Отправка...';
+
+    try {
+      const data = new FormData(form);
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (res.ok) {
+        showStatus('✅ Спасибо! Ваш предзаказ принят. Мы свяжемся с вами в ближайшее время.', 'ok');
+        form.reset();
+        promoHint.textContent = '';
+        promoHint.className = 'promo-hint';
+      } else {
+        let errMsg = 'попробуйте ещё раз';
+        try {
+          const err = await res.json();
+          errMsg = err.message || err.error || errMsg;
+        } catch (_) {}
+        showStatus('❌ Ошибка отправки: ' + errMsg, 'err');
+      }
+    } catch (err) {
+      showStatus('❌ Не удалось связаться с сервером. Проверьте интернет и попробуйте снова.', 'err');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Оформить предзаказ';
+    }
+  });
+</script>
+
+</body>
+</html>
