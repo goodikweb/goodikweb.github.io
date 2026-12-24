@@ -85,6 +85,11 @@
             text-transform: uppercase;
         }
         .logo b { color: var(--accent); font-weight: 800; }
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
         nav ul { display: flex; gap: 32px; }
         nav a {
             font-family: var(--mono);
@@ -97,6 +102,29 @@
             border-bottom: 1px solid transparent;
         }
         nav a:hover { color: var(--text); border-bottom-color: var(--accent); }
+
+        /* --- КНОПКА СКАЧАТЬ (в шапке) --- */
+        .nav-cta {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 18px;
+            background: var(--accent);
+            color: #0b0b0b;
+            font-family: var(--mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            font-weight: 600;
+            border: 1px solid var(--accent);
+            border-bottom: 1px solid var(--accent);
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+        .nav-cta:hover {
+            background: transparent;
+            color: var(--accent);
+            border-color: var(--accent);
+        }
 
         /* --- HERO --- */
         .hero {
@@ -139,8 +167,60 @@
             color: var(--muted);
             animation: fadeUp 0.9s 0.2s ease both;
         }
+
+        /* --- КНОПКА СКАЧАТЬ (в hero) --- */
+        .hero-actions {
+            margin-top: 42px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 22px;
+            animation: fadeUp 0.9s 0.25s ease both;
+        }
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 26px;
+            background: var(--accent);
+            color: #0b0b0b;
+            font-family: var(--mono);
+            font-size: 0.76rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            font-weight: 600;
+            border: 1px solid var(--accent);
+            transition: all 0.25s ease;
+        }
+        .download-btn:hover {
+            background: transparent;
+            color: var(--accent);
+        }
+        .download-btn .dl-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            font-size: 0.95rem;
+            line-height: 1;
+            transition: transform 0.25s ease;
+        }
+        .download-btn:hover .dl-icon { transform: translateY(2px); }
+        .download-btn .dl-file {
+            font-size: 0.62rem;
+            letter-spacing: 0.1em;
+            opacity: 0.6;
+            padding-left: 12px;
+            border-left: 1px solid currentColor;
+        }
+        .download-btn:hover .dl-file { opacity: 0.85; }
+        .download-note { font-size: 0.65rem; }
+
         .hero-scroll {
-            margin-top: 70px;
+            margin-top: 48px;
             display: flex;
             align-items: center;
             gap: 12px;
@@ -504,6 +584,9 @@
             .plan-grid { grid-template-columns: 1fr; }
             .plan-step { min-height: auto; }
             .plan-step .step-top { margin-bottom: 24px; }
+            .download-btn { width: 100%; justify-content: center; }
+            .hero-actions { flex-direction: column; align-items: stretch; }
+            .download-note { text-align: center; }
         }
     </style>
 </head>
@@ -519,6 +602,7 @@
                 <li><a href="#philosophy">Философия</a></li>
                 <li><a href="#follow">Соцсети</a></li>
             </ul>
+            <a href="https://www.dropbox.com/scl/fi/aer6biol15e2wkehvt0hd/ignis.exe?rlkey=zfuyartm0hfmt2ymkf7i15bsm&st=87vf6dho&dl=1" class="nav-cta" download aria-label="Скачать лаунчер">Скачать</a>
         </nav>
     </header>
 
@@ -533,6 +617,17 @@
             Goodik Dev — независимая студия. Мы не берём заказы и не гонимся за трендами:
             делаем собственные проекты и вкладываем в них всё, во что верим.
         </p>
+
+        <!-- КНОПКА СКАЧАТЬ ЛАУНЧЕР -->
+        <div class="hero-actions">
+            <a href="https://www.dropbox.com/scl/fi/aer6biol15e2wkehvt0hd/ignis.exe?rlkey=zfuyartm0hfmt2ymkf7i15bsm&st=87vf6dho&dl=1" class="download-btn" download aria-label="Скачать лаунчер">
+                <span class="dl-icon">↓</span>
+                <span class="dl-label">Скачать лаунчер</span>
+                <span class="dl-file"></span>
+            </a>
+            <span class="download-note mono">Windows · x64</span>
+        </div>
+
         <div class="hero-scroll">
             <span></span>
             <span class="mono">Scroll</span>
@@ -542,6 +637,15 @@
     <!-- ТИКЕР -->
     <div class="ticker" aria-hidden="true">
         <div class="ticker-track">
+            <span>Original IP</span>
+            <span>Handcrafted Worlds</span>
+            <span>Player First</span>
+            <span>Indie Forever</span>
+            <span>Goodik Dev</span>
+            <span>Original IP</span>
+            <span>Handcrafted Worlds</span>
+            <span>Player First</span>
+            <span>Indie Forever</span>
             <span>Goodik Dev</span>
         </div>
     </div>
@@ -601,8 +705,8 @@
 
             <article class="game-card reveal">
                 <div class="game-cover">
-                    <img src="images/real-city-universe.jpg" alt="Обложка игры Real City Universe" loading="lazy">
-                    <span class="game-status">Скоро релиз</span>
+                    <img src="images/real-city-universe.png" alt="Обложка игры Real City Universe" loading="lazy">
+                    <span class="game-status">Скоро анонс</span>
                 </div>
                 <div class="game-info">
                     <h3>Real City Universe</h3>
@@ -657,7 +761,7 @@
                     <span class="step-dot"></span>
                 </div>
                 <h3>Real City Universe</h3>
-                <p>Следующий крупный проект студии для ПК.</p>
+                <p>Следующий крупный проект студии для ПК. Анонс — после релиза GFPS.</p>
                 <div class="step-tag"><strong>В планах</strong><span>2026+</span></div>
             </div>
         </div>
